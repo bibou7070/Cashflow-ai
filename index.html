@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Cashflow AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1220;
+            color: white;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 25px 10px;
+        }
+
+        header h1 {
+            color: #35d07f;
+            font-size: 32px;
+        }
+
+        header p {
+            color: #aab4c5;
+            margin-top: 10px;
+        }
+
+        .dashboard {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #172337;
+            border: 1px solid #263750;
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .card h2 {
+            font-size: 17px;
+            color: #b7c3d5;
+            margin-bottom: 12px;
+        }
+
+        .amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #35d07f;
+        }
+
+        .form {
+            margin-top: 25px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+        }
+
+        input, select {
+            background: #263750;
+            color: white;
+        }
+
+        button {
+            background: #35d07f;
+            color: #0b1220;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #26b968;
+        }
+
+        .history {
+            margin-top: 25px;
+        }
+
+        .transaction {
+            padding: 14px;
+            margin-top: 10px;
+            background: #172337;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .income {
+            color: #35d07f;
+        }
+
+        .expense {
+            color: #ff7070;
+        }
+
+        footer {
+            text-align: center;
+            color: #718096;
+            margin-top: 35px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Cashflow AI</h1>
+    <p>Votre gestion financière intelligente</p>
+</header>
+
+<main>
+
+    <section class="dashboard">
+
+        <div class="card">
+            <h2>Solde actuel</h2>
+            <p class="amount" id="balance">0.00 CHF</p>
+        </div>
+
+        <div class="card">
+            <h2>Revenus</h2>
+            <p class="amount" id="income">0.00 CHF</p>
+        </div>
+
+        <div class="card">
+            <h2>Dépenses</h2>
+            <p class="amount" id="expenses">0.00 CHF</p>
+        </div>
+
+    </section>
+
+    <section class="card form">
+        <h2>Ajouter une opération</h2>
+
+        <input
+            type="text"
+            id="description"
+            placeholder="Description"
+        >
+
+        <input
+            type="number"
+            id="amount"
+            placeholder="Montant en CHF"
+            min="0.01"
+            step="0.01"
+        >
+
+        <select id="type">
+            <option value="income">Revenu</option>
+            <option value="expense">Dépense</option>
+        </select>
+
+        <button onclick="addTransaction()">
+            Ajouter
+        </button>
+    </section>
+
+    <section class="history">
+        <h2>Historique des opérations</h2>
+        <div id="transactions"></div>
+    </section>
+
+</main>
+
+<footer>
+    Cashflow AI - Votre argent, mieux organisé.
+</footer>
+
+<script>
+    let transactions = [];
+
+    function addTransaction() {
+        const description = document
+            .getElementById("description").value.trim();
+
+        const amount = parseFloat(
+            document.getElementById("amount").value
+        );
+
+        const type = document.getElementById("type").value;
+
+        if (!description || !Number.isFinite(amount) || amount <= 0) {
+            alert("Veuillez entrer une description et un montant valide.");
+            return;
+        }
+
+        transactions.push({
+            description,
+            amount,
+            type
+        });
+
+        document.getElementById("description").value = "";
+        document.getElementById("amount").value = "";
+
+        updateDashboard();
+    }
+
+    function updateDashboard() {
+        let income = 0;
+        let expenses = 0;
+
+        const history = document.getElementById("transactions");
+        history.innerHTML = "";
+
+        transactions.forEach(transaction => {
+            if (transaction.type === "income") {
+                income += transaction.amount;
+            } else {
+                expenses += transaction.amount;
+            }
+
+            const item = document.createElement("div");
+            item.className = "transaction";
+
+            const name = document.createElement("span");
+            name.textContent = transaction.description;
+
+            const value = document.createElement("strong");
+            value.className = transaction.type;
+            value.textContent =
+                (transaction.type === "income" ? "+" : "-") +
+                transaction.amount.toFixed(2) + " CHF";
+
+            item.appendChild(name);
+            item.appendChild(value);
+            history.appendChild(item);
+        });
+
+        document.getElementById("income").textContent =
+            income.toFixed(2) + " CHF";
+
+        document.getElementById("expenses").textContent =
+            expenses.toFixed(2) + " CHF";
+
+        document.getElementById("balance").textContent =
+            (income - expenses).toFixed(2) + " CHF";
+    }
+</script>
+
+</body>
+</html>
